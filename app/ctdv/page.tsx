@@ -84,10 +84,14 @@ export default function Ctdv() {
   const inputtedContent: Signal<string> = useSignal("");
   const isAssigned: Signal<boolean> = useSignal(false);
   const assignInfo: Signal<AssignInfo> = useSignal(initialAssignInfo);
-  const assignedContent: Signal<string[]> = useSignal(["a", "b", "c"]);
   const isContentChanged: Signal<boolean> = useSignal(false);
 
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [assignedContent, setAssignedContent] = useState<string[]>([
+    "a",
+    "b",
+    "c",
+  ]);
   const contentRef: any = React.useRef();
   const finalRef: any = React.useRef();
 
@@ -105,10 +109,28 @@ export default function Ctdv() {
     navigator.clipboard
       .readText()
       .then((value) => {
+        contentRef.current.value = value;
         inputtedContent.value = value;
-        isContentChanged.value = !isContentChanged;
+        setAssignedContent(value.split(/\n/));
+        isContentChanged.value = !isContentChanged.value;
       })
       .catch(() => alert("Replicate fail"));
+  };
+
+  const handleAppend = () => {
+    navigator.clipboard
+      .readText()
+      .then((value) => {
+        const currentContent = contentRef.current.value;
+        const newContent = currentContent
+          ? `${currentContent}\n${value}`
+          : value;
+        contentRef.current.value = newContent;
+        inputtedContent.value = newContent;
+        setAssignedContent(newContent.split(/\n/));
+        isContentChanged.value = !isContentChanged.value;
+      })
+      .catch(() => alert("Append fail"));
   };
 
   const handleConfirmAssign = () => {
@@ -160,11 +182,9 @@ ${footer}`;
   });
 
   const handleContent = () => {
-    batch(() => {
-      inputtedContent.value = contentRef.current.value;
-      assignedContent.value = contentRef.current.value.split(/\n/);
-      isContentChanged.value = !isContentChanged.value;
-    });
+    inputtedContent.value = contentRef.current.value;
+    setAssignedContent(contentRef.current.value.split(/\n/));
+    isContentChanged.value = !isContentChanged.value;
   };
 
   return (
@@ -214,6 +234,13 @@ ${footer}`;
             >
               REPLICATE
             </Button>
+            <Button
+              variant="secondary"
+              className={styles["replicate-btn"]}
+              onClick={handleAppend}
+            >
+              APPEND
+            </Button>
           </div>
 
           <div className={styles["partials"]}>
@@ -251,7 +278,7 @@ ${footer}`;
                   <SelectValue placeholder="Tên" />
                 </SelectTrigger>
                 <SelectContent>
-                  {assignedContent.value.map((item) => (
+                  {assignedContent.map((item) => (
                     <SelectItem key={item} value={item}>
                       {item}
                     </SelectItem>
@@ -265,7 +292,7 @@ ${footer}`;
                   <SelectValue placeholder="Giống" />
                 </SelectTrigger>
                 <SelectContent>
-                  {assignedContent.value.map((item) => (
+                  {assignedContent.map((item) => (
                     <SelectItem key={item} value={item}>
                       {item}
                     </SelectItem>
@@ -279,7 +306,7 @@ ${footer}`;
                   <SelectValue placeholder="Giới tính" />
                 </SelectTrigger>
                 <SelectContent>
-                  {assignedContent.value.map((item) => (
+                  {assignedContent.map((item) => (
                     <SelectItem key={item} value={item}>
                       {item}
                     </SelectItem>
@@ -293,7 +320,7 @@ ${footer}`;
                   <SelectValue placeholder="Khu vực lạc" />
                 </SelectTrigger>
                 <SelectContent>
-                  {assignedContent.value.map((item) => (
+                  {assignedContent.map((item) => (
                     <SelectItem key={item} value={item}>
                       {item}
                     </SelectItem>
@@ -307,7 +334,7 @@ ${footer}`;
                   <SelectValue placeholder="Thời gian lạc" />
                 </SelectTrigger>
                 <SelectContent>
-                  {assignedContent.value.map((item) => (
+                  {assignedContent.map((item) => (
                     <SelectItem key={item} value={item}>
                       {item}
                     </SelectItem>
@@ -321,7 +348,7 @@ ${footer}`;
                   <SelectValue placeholder="Đặc điểm" />
                 </SelectTrigger>
                 <SelectContent>
-                  {assignedContent.value.map((item) => (
+                  {assignedContent.map((item) => (
                     <SelectItem key={item} value={item}>
                       {item}
                     </SelectItem>
@@ -335,7 +362,7 @@ ${footer}`;
                   <SelectValue placeholder="Sđt" />
                 </SelectTrigger>
                 <SelectContent>
-                  {assignedContent.value.map((item) => (
+                  {assignedContent.map((item) => (
                     <SelectItem key={item} value={item}>
                       {item}
                     </SelectItem>
